@@ -16,5 +16,9 @@
   "bugs": {
     "url": "https://github.com/willylsilva/clean-cache-control/issues"
   },
-  "homepage": "https://github.com/willylsilva/clean-cache-control#readme"
+  "homepage": "https://github.com/willylsilva/clean-cache-control#readme",
+  "devDependencies": {
+    "@types/node": "^25.9.1",
+    "typescript": "^6.0.3"
+  }
 }
