@@ -19,6 +19,12 @@ class CacheStoreSpy implements CacheStore {
     this.insertKey = key;
     this.insertValues = value;
   }
+
+  simulateDeleteError(): void {
+    jest.spyOn(CacheStoreSpy.prototype, "delete").mockImplementationOnce(() => {
+      throw new Error();
+    });
+  }
 }
 
 const mockPurchases = (): Array<SavePurchases.Params> => [
@@ -69,9 +75,7 @@ describe("LocalSavePurchase", () => {
 
   test("Should not insert new cache when receive an error on delete.", async () => {
     const { cacheStore, localSave } = localSaveFactory();
-    jest.spyOn(cacheStore, "delete").mockImplementationOnce(() => {
-      throw new Error();
-    });
+    cacheStore.simulateDeleteError();
 
     const promise = localSave.save(mockPurchases());
 
