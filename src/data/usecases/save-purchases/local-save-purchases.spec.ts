@@ -1,14 +1,5 @@
-class LocalSavePurchase {
-  constructor(private readonly cacheStore: CacheStore) {}
-
-  async save(): Promise<void> {
-    this.cacheStore.delete("purchases");
-  }
-}
-
-interface CacheStore {
-  delete: (key: string) => void;
-}
+import { CacheStore } from "@/data/protocols/cache";
+import { LocalSavePurchase } from "@/data/usecases";
 
 class CacheStoreSpy implements CacheStore {
   deleteCallsCount = 0;
@@ -46,9 +37,10 @@ describe("LocalSavePurchase", () => {
 
   test("Should delete old cache with correct key on save.", async () => {
     const { cacheStore, localSave } = localSaveFactory();
-    
+
     localSave.save();
 
     expect(cacheStore.key).toBe("purchases");
+    expect(cacheStore.deleteCallsCount).toBe(1);
   });
 });
