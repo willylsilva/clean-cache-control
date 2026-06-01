@@ -25,19 +25,25 @@ class CacheStoreSpy implements CacheStore {
       throw new Error();
     });
   }
+
+  simulateInsertError(): void {
+    jest.spyOn(CacheStoreSpy.prototype, "insert").mockImplementationOnce(() => {
+      throw new Error();
+    });
+  }
 }
 
 const mockPurchases = (): Array<SavePurchases.Params> => [
   {
     id: "1",
     date: new Date(),
-    value: 100
+    value: 100,
   },
   {
     id: "2",
     date: new Date(),
-    value: 200
-  }
+    value: 200,
+  },
 ];
 
 const localSaveFactory = (): {
@@ -93,5 +99,14 @@ describe("LocalSavePurchase", () => {
     expect(cacheStore.insertCallsCount).toBe(1);
     expect(cacheStore.insertKey).toBe("purchases");
     expect(cacheStore.insertValues).toEqual(purchases);
+  });
+
+  test("Should throw if insert throws an error", async () => {
+    const { cacheStore, localSave } = localSaveFactory();
+    cacheStore.simulateInsertError();
+
+    const promise = localSave.save(mockPurchases());
+
+    expect(promise).rejects.toThrow();
   });
 });
